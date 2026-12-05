@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   code-scan:
-    uses: ./.github/workflows/code-scan.yaml
+    uses: $/.github/workflows/code-scan.yaml
     permissions:
       contents: read
       security-events: write
