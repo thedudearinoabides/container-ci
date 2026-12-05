@@ -1,0 +1,27 @@
+name: code-scan
+
+# Static analysis of this repository's own workflows with the shared
+# code-scan workflow, on every push (any branch), every pull request and
+# weekly.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  schedule:
+    - cron: "31 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-scan:
+    uses: ./.github/workflows/code-scan.yaml
+    permissions:
+      contents: read
+      security-events: write
