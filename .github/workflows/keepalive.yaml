@@ -1,0 +1,44 @@
+name: keepalive
+
+# Reusable workflow (workflow_call). GitHub disables scheduled workflows in a
+# public repository after 60 days without repository activity, and scheduled
+# runs do not count as activity. That would silently stop the daily rescans
+# and rebuilds. This job re-enables the calling repository's active (or
+# inactivity-disabled) workflows through the API, which resets that timer
+# without making commits. Workflows disabled by hand are left alone.
+#
+# Call it from a scheduled workflow, as its own job, so that only this job
+# gets the actions: write permission:
+#
+#   keepalive:
+#     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+#     uses: thedudearinoabides/container-ci/.github/workflows/keepalive.yaml@<sha> # <tag>
+#     permissions:
+#       actions: write
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  keepalive:
+    name: keepalive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this repository's scheduled-run workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ids=$(gh api "repos/${REPO}/actions/workflows" --paginate \
+            --jq '.workflows[] | select(.state == "active" or .state == "disabled_inactivity") | .id')
+          [ -n "$ids" ] || { echo "no active workflows found" >&2; exit 1; }
+          for id in $ids; do
+            gh api -X PUT "repos/${REPO}/actions/workflows/${id}/enable"
+            echo "re-enabled workflow ${id}"
+          done

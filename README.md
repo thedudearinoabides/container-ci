@@ -43,7 +43,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   image:
-    uses: thedudearinoabides/container-ci/.github/workflows/image.yaml@<commit> # v1.0.0
+    uses: thedudearinoabides/container-ci/.github/workflows/image.yaml@<commit> # v1.1.0
     permissions:
       contents: read
       packages: write
@@ -58,6 +58,13 @@ jobs:
       vendor-label: Example's own files
       os-label: Wolfi packages and this repository's layer
       rescan: ${{ inputs.rescan == true }}
+  # GitHub stops scheduled workflows after 60 days without repository
+  # activity; this re-enables them (only this job gets actions: write).
+  keepalive:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: thedudearinoabides/container-ci/.github/workflows/keepalive.yaml@<commit> # v1.1.0
+    permissions:
+      actions: write
 ```
 
 The repository also has a `registry` environment limited to `main`, and
