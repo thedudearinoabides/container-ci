@@ -89,7 +89,6 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  TRIVY_VERSION: v0.77.0
   # scan.sh, run as: bash -c "$SCAN_SH" scan.sh report|gate <image> <platform>
   #   report  full scan of everything, upstream's files included. Writes
   #           trivy.json, trivy.sarif, trivy.txt and vuln.cosign.json, and
@@ -276,7 +275,7 @@ jobs:
       - name: Set up Trivy
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
-          version: ${{ env.TRIVY_VERSION }}
+          version: v0.77.0
           cache: true
 
       - name: Vulnerability report (everything, upstream's files included)
@@ -410,7 +409,7 @@ jobs:
       - name: Set up Trivy
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
-          version: ${{ env.TRIVY_VERSION }}
+          version: v0.77.0
           cache: true
 
       # Full scan of everything in the image, upstream's files included, so

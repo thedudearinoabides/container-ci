@@ -18,7 +18,6 @@ permissions:
   contents: read
 
 env:
-  TRIVY_VERSION: v0.77.0
   SHELLCHECK_VERSION: v0.11.0
   SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
   HADOLINT_VERSION: v2.15.1
@@ -195,7 +194,7 @@ jobs:
       - name: Set up Trivy
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
         with:
-          version: ${{ env.TRIVY_VERSION }}
+          version: v0.77.0
           cache: true
 
       - name: Scan (secrets, misconfiguration, dependencies)
